@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+<div class="page-top">
+  <h1>Логи запросов</h1>
+</div>
+
+<% if (notice) { %>
+  <div class="notice"><%= notice %></div>
+<% } %>
+
+<% if (problem) { %>
+  <div class="errors"><%= problem %></div>
+<% } else { %>
+  <div class="log-box"><%= content || 'Записей пока нет.' %></div>
+<% } %>
+
+<%- include('partials/footer') %>

@@ -1,8 +1,8 @@
 <%- include('partials/header') %>
-<div style="text-align: center;">
-    <h1 style="font-size: 80px; color: #e74c3c;">404</h1>
-    <h2>Страница не найдена</h2>
-    <p>Путь <strong><%= url %></strong> не существует.</p>
-    <a href="/?auth=1" class="btn">На главную</a>
+<div class="card center-box">
+  <h1>404</h1>
+  <h2 style="margin-bottom: 10px;">Страница не найдена</h2>
+  <p style="color: #64748b; margin-bottom: 20px;">Такой страницы не существует.</p>
+  <a href="/<%= locals.authQuery || '' %>" class="btn">Вернуться на главную</a>
 </div>
 <%- include('partials/footer') %>

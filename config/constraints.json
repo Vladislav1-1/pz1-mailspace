@@ -1,5 +1,7 @@
 {
-  "title": { "minLength": 3, "maxLength": 100 },
-  "subject": { "minLength": 3, "maxLength": 150 },
-  "minRecipients": 0
+  "MAX_LENGTH": 50,
+  "MAX_RECIPIENTS": 1000000,
+  "ALLOWED_STATUSES": ["draft", "scheduled", "sent"],
+  "ALLOWED_PRIORITIES": ["low", "normal", "high"],
+  "ALLOWED_TEMPLATES": ["newsletter", "system", "promo", "survey"]
 }

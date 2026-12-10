@@ -1,21 +1,70 @@
 <%- include('partials/header') %>
-<h1>Создание новой рассылки</h1>
+<div class="page-top">
+  <h1>Новая email-рассылка</h1>
+</div>
 
-<% if (error) { %>
-    <div class="error-msg"><%= error %></div>
-<% } %>
+<div class="card">
+  <% if (errors.length > 0) { %>
+    <ul class="errors">
+      <% errors.forEach(function (e) { %>
+        <li><%= e %></li>
+      <% }); %>
+    </ul>
+  <% } %>
 
-<form action="/add?auth=1" method="POST">
-    <p>Название рассылки:</p>
-    <input type="text" name="title" style="width: 100%; padding: 8px;" >
-    
-    <p>Тема письма:</p>
-    <input type="text" name="subject" style="width: 100%; padding: 8px;" >
-    
-    <p>Количество получателей (число >= 0):</p>
-    <input type="number" name="recipientsCount" style="width: 100%; padding: 8px;" value="0">
-    
-    <br><br>
-    <button type="submit" class="btn">Сохранить</button>
-</form>
+  <form method="post" action="/add<%= authQuery %>">
+    <div class="field">
+      <label for="title">Название кампании</label>
+      <input type="text" id="title" name="title" maxlength="50" value="<%= values.title || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="subject">Тема письма</label>
+      <input type="text" id="subject" name="subject" maxlength="50" value="<%= values.subject || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="template">Шаблон письма</label>
+      <select id="template" name="template">
+        <option value="newsletter" <%= values.template === "newsletter" ? "selected" : "" %>>Новостной (newsletter)</option>
+        <option value="system" <%= values.template === "system" ? "selected" : "" %>>Системный (system)</option>
+        <option value="promo" <%= values.template === "promo" ? "selected" : "" %>>Рекламный (promo)</option>
+        <option value="survey" <%= values.template === "survey" ? "selected" : "" %>>Для опросов (survey)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="recipientsCount">Количество получателей</label>
+      <input type="text" inputmode="numeric" autocomplete="off" maxlength="7" id="recipientsCount" name="recipientsCount" value="<%= values.recipientsCount || '' %>">
+    </div>
+
+    <div class="field">
+      <label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="draft" <%= values.status === "draft" ? "selected" : "" %>>Черновик (draft)</option>
+        <option value="scheduled" <%= values.status === "scheduled" ? "selected" : "" %>>Запланирована (scheduled)</option>
+        <option value="sent" <%= values.status === "sent" ? "selected" : "" %>>Отправлена (sent)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="priority">Приоритет</label>
+      <select id="priority" name="priority">
+        <option value="low" <%= values.priority === "low" ? "selected" : "" %>>Низкий (low)</option>
+        <option value="normal" <%= (!values.priority || values.priority === "normal") ? "selected" : "" %>>Обычный (normal)</option>
+        <option value="high" <%= values.priority === "high" ? "selected" : "" %>>Высокий (high)</option>
+      </select>
+    </div>
+
+    <button class="btn" type="submit">Добавить рассылку</button>
+  </form>
+</div>
+
+<script>
+  const recInput = document.getElementById("recipientsCount");
+  recInput.addEventListener("input", () => {
+    recInput.value = recInput.value.replace(/\D/g, "").slice(0, 7);
+  });
+</script>
+
 <%- include('partials/footer') %>

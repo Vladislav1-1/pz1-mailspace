@@ -1,87 +1,52 @@
-const express = require('express');
+require("dotenv").config();
+const express = require("express");
+const path = require("path");
+const db = require("./models");
+
+const requestLogger = require("./middleware/requestLogger");
+const pagesRoutes = require("./routes/pages.routes");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
-const campaigns = require('./data/campaigns');
-const constraints = require('./config/constraints.json');
-const fileLogger = require('./middleware/logger');
-const authMiddleware = require('./middleware/auth');
-const { notFoundHandler, serverErrorHandler } = require('./middleware/errorHandler');
-const fs = require('fs');
-const path = require('path');
 
-app.set('view engine', 'ejs');
-app.set('views', './views');
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
+app.locals.formatDateTime = (date) => {
+  if (!date) return "–";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "–";
+  return d.toLocaleString("ru-RU");
+};
+
+app.locals.formatAmount = (num) => {
+  return Number(num || 0).toLocaleString("ru-RU");
+};
+
+app.use(express.static(path.join(__dirname, "public")));
+app.use(requestLogger);
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static('public'));
 
-app.use(fileLogger);
-app.use(authMiddleware);
+app.use("/", pagesRoutes);
 
-app.get('/', (req, res) => {
-  res.render('index', { campaigns, user: req.user });
-});
-
-app.get('/add', (req, res) => {
-  res.render('add', { user: req.user, error: null });
-});
-
-app.post('/add', (req, res) => {
-  const { title, subject, recipientsCount } = req.body;
-  const count = parseInt(recipientsCount, 10);
-
-  if (!title || !subject || isNaN(count)) {
-    return res.render('add', { user: req.user, error: 'Все поля обязательны к заполнению!' });
+(async () => {
+  try {
+    await db.sequelize.authenticate();
+    console.log("Подключение к PostgreSQL установлено");
+  } catch (err) {
+    console.error("Ошибка подключения к БД:", err.message);
   }
-  if (title.length < constraints.title.minLength || title.length > constraints.title.maxLength) {
-    return res.render('add', { user: req.user, error: `Длина названия должна быть от ${constraints.title.minLength} до ${constraints.title.maxLength} символов.` });
+})();
+
+app.use(notFound);
+app.use(errorHandler);
+
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(`Не удалось запустить сервер: ${err.message}`);
+    process.exit(1);
   }
-  if (count < constraints.minRecipients) {
-    return res.render('add', { user: req.user, error: `Количество получателей не может быть меньше ${constraints.minRecipients}!` });
-  }
-
-  const newId = campaigns.length > 0 ? Math.max(...campaigns.map(c => c.id)) + 1 : 1;
-  campaigns.push({
-    id: newId,
-    title: title.trim(),
-    subject: subject.trim(),
-    recipientsCount: count,
-    createdAt: new Date().toLocaleString('ru-RU')
-  });
-
-  res.redirect('/?auth=1');
+  console.log(`Сервер запущен: http://localhost:${PORT}`);
 });
-
-app.get('/item/:id', (req, res, next) => {
-  const id = parseInt(req.params.id, 10);
-  const campaign = campaigns.find(c => c.id === id);
-
-  if (!campaign) return next();
-  res.render('item', { campaign, user: req.user });
-});
-
-app.get('/rules', (req, res, next) => {
-  const filePath = path.join(__dirname, 'data', 'rules.txt');
-
-  fs.readFile(filePath, 'utf-8', (err, data) => {
-    if (err) {
-
-      return next(err);
-    }
-    res.render('item', { 
-      campaign: { 
-        id: 0, 
-        title: 'Правила сервиса', 
-        subject: 'Системный документ', 
-        recipientsCount: 0, 
-        createdAt: 'Постоянно' 
-      }, 
-      user: req.user 
-    });
-  });
-});
-
-app.use(notFoundHandler);
-app.use(serverErrorHandler);
-
-app.listen(PORT, () => console.log(`Server running: http://localhost:${PORT}?auth=1`));

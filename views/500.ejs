@@ -1,9 +1,8 @@
 <%- include('partials/header') %>
-<div style="text-align: center; border: 2px solid #e74c3c; padding: 40px; border-radius: 10px; background: #fff0f0;">
-    <h1 style="font-size: 80px; color: #c0392b; margin: 0;">500</h1>
-    <h2>Критический сбой сервера</h2>
-    <p>Текст ошибки: <strong><%= error %></strong></p>
-    <p>Наши специалисты уже работают над этим.</p>
-    <a href="/?auth=1" class="btn" style="background: #c0392b;">На главную</a>
+<div class="card center-box">
+  <h1 style="color: #c53030;">500</h1>
+  <h2 style="margin-bottom: 10px;">Ошибка сервера</h2>
+  <p style="color: #64748b; margin-bottom: 20px;"><%= message %></p>
+  <a href="/<%= locals.authQuery || '' %>" class="btn">Вернуться на главную</a>
 </div>
 <%- include('partials/footer') %>

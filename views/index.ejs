@@ -1,20 +1,29 @@
 <%- include('partials/header') %>
-<h1>Список Email-рассылок</h1>
+<div class="page-top">
+  <h1>Email-рассылки</h1>
+</div>
 
-<table>
-    <tr><th>ID</th><th>Название</th><th>Получатели</th><th>Создано (уникально)</th><th>Действия</th></tr>
-    <% if (campaigns.length > 0) { %>
-        <% campaigns.forEach(function(camp) { %>
-            <tr>
-                <td><%= camp.id %></td>
-                <td><%= camp.title %></td>
-                <td><%= camp.recipientsCount %> чел.</td>
-                <td><span class="badge">🕒 <%= camp.createdAt %></span></td>
-                <td><a href="/item/<%= camp.id %>?auth=1" class="btn">Подробнее</a></td>
-            </tr>
-        <% }) %>
-    <% } else { %>
-        <tr><td colspan="5">Нет данных</td></tr>
-    <% } %>
-</table>
+<% if (campaigns.length > 0) { %>
+  <div class="list">
+    <% campaigns.forEach(function (c) { %>
+      <a class="tx" href="/item/<%= c.id %><%= authQuery %>">
+        <div>
+          <div class="tx-title"><%= c.title %></div>
+          <div class="tx-sub">
+            <span>Создано: <%= formatDateTime(c.createdAt) %></span>
+            <span>Тема: <%= c.subject %></span>
+            <span>Приоритет: <%= c.priority %></span>
+          </div>
+        </div>
+        <div class="tx-meta">
+          <div><%= formatAmount(c.recipientsCount) %> чел.</div>
+          <div style="font-size: 12px; color: #7f8c8d;"><%= c.status %></div>
+        </div>
+      </a>
+    <% }); %>
+  </div>
+<% } else { %>
+  <p>Рассылок пока нет.</p>
+<% } %>
+
 <%- include('partials/footer') %>

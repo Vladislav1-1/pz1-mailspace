@@ -1,11 +1,15 @@
 <%- include('partials/header') %>
-<h1>Детали рассылки #<%= campaign.id %></h1>
-<hr>
-<h2><%= campaign.title %></h2>
-<p><strong>Тема письма:</strong> <%= campaign.subject %></p>
-<p><strong>Охват аудитории:</strong> <%= campaign.recipientsCount %> адресатов</p>
-<p><strong>Запись создана:</strong> <span class="badge"><%= campaign.createdAt %></span></p>
+<a href="/<%= authQuery %>" class="btn btn-back">← Назад к списку</a>
 
-<br>
-<a href="/?auth=1" class="btn" style="background: #7f8c8d;">← Назад</a>
+<div class="card">
+  <h2 style="margin-bottom: 20px;"><%= campaign.title %></h2>
+  <div class="detail-row"><span>ID рассылки</span><strong><%= campaign.id %></strong></div>
+  <div class="detail-row"><span>Тема письма</span><strong><%= campaign.subject %></strong></div>
+  <div class="detail-row"><span>Шаблон</span><strong><%= campaign.template %></strong></div>
+  <div class="detail-row"><span>Статус</span><strong><%= campaign.status %></strong></div>
+  <div class="detail-row"><span>Приоритет</span><strong><%= campaign.priority %></strong></div>
+  <div class="detail-row"><span>Получателей</span><strong><%= formatAmount(campaign.recipientsCount) %></strong></div>
+  <div class="detail-row"><span>Открываемость (Open Rate)</span><strong><%= campaign.openRate %>%</strong></div>
+  <div class="detail-row"><span>Время создания</span><strong><%= formatDateTime(campaign.createdAt) %></strong></div>
+</div>
 <%- include('partials/footer') %>
