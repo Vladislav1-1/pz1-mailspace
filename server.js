@@ -5,6 +5,7 @@ const db = require("./models");
 
 const requestLogger = require("./middleware/requestLogger");
 const pagesRoutes = require("./routes/pages.routes");
+const campaignRoutes = require('./routes/campaignRoutes'); 
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -30,6 +31,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/", pagesRoutes);
+app.use('/api/campaigns', campaignRoutes);
 
 (async () => {
   try {
